@@ -70,6 +70,59 @@ spec:
   policyName: cilium-agent-node-name
   validationActions: [Deny]
 
+---
+# Validate that the agent may not mutate CiliumIdentity labels
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: cilium-agent-identity-immutable
+  {{- with .Values.annotations }}
+  annotations:
+    kubernetes.io/description: "Prevent the Cilium agent from mutating CiliumIdentity labels"
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.commonLabels }}
+  labels:
+    app.kubernetes.io/part-of: cilium
+    helm.sh/chart: {{ include "cilium.chart" . }}
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["cilium.io"]
+        apiVersions: ["*"]
+        operations: ["UPDATE"]
+        resources: ["ciliumidentities"]
+  matchConditions:
+    # only enforce requests from the relevant service account
+    - name: "service-account-name"
+      expression: {{ printf "request.userInfo.username == 'system:serviceaccount:%s:%s'" ( include "cilium.namespace" . )  .Values.serviceAccounts.cilium.name | quote }}
+  validations:
+    - expression: object["security-labels"] == oldObject["security-labels"]
+      message: >-
+        Security labels are immutable
+
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: cilium-agent-identity-immutable
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.commonLabels }}
+  labels:
+    app.kubernetes.io/part-of: cilium
+    helm.sh/chart: {{ include "cilium.chart" . }}
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  policyName: cilium-agent-identity-immutable
+  validationActions: [Deny]
+
 {{- if.Values.l2announcements.enabled }}
 ---
 # Enforce that the cilium agent can only affect leases
