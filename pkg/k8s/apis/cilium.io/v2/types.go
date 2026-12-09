@@ -44,6 +44,8 @@ type CiliumEndpoint struct {
 
 	// +kubebuilder:validation:Optional
 	Status EndpointStatus `json:"status,omitzero"`
+
+	OperatorStatus EndpointOperatorStatus `json:"operatorStatus,omitzero"`
 }
 
 // EndpointPolicyState defines the state of the Policy mode: "enforcing", "non-enforcing", "disabled"
@@ -133,6 +135,22 @@ type EndpointStatus struct {
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=255
 	NodeName string `json:"nodeName,omitempty"`
+}
+
+// EndpointOperatorStatus contains information about the endpoint as validated
+// by the Cilium Operator
+type EndpointOperatorStatus struct {
+	// ID is the validated security identity of the endpoint
+	//
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=4294967295
+	ID int64 `json:"id,omitzero"`
+
+	// NodeName is the validated node name of the endpoint
+	//
+	// +kubebuilder:validation:Optional
+	NodeName string `json:"nodename,omitzero"`
 }
 
 // +k8s:deepcopy-gen=false

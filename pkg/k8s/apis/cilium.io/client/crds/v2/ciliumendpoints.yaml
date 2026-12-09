@@ -72,6 +72,21 @@ spec:
             type: string
           metadata:
             type: object
+          operatorStatus:
+            description: |-
+              EndpointOperatorStatus contains information about the endpoint as validated
+              by the Cilium Operator
+            properties:
+              id:
+                description: ID is the validated security identity of the endpoint
+                format: int64
+                maximum: 4294967295
+                minimum: 1
+                type: integer
+              nodename:
+                description: NodeName is the validated node name of the endpoint
+                type: string
+            type: object
           status:
             description: EndpointStatus is the status of a Cilium endpoint.
             properties:
